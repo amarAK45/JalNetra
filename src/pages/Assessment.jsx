@@ -5,8 +5,9 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import SystemSpecifications from './SystemSpecifications';
+import { API_BASE_URL } from '../config';
 import './Assessment.css';
-import './Assessment.css';
+
 
 const Assessment = () => {
     const [currentStep, setCurrentStep] = useState(1);
@@ -345,7 +346,8 @@ const Assessment = () => {
             try {
                 // Optimization: Since backend is simulated, we don't need to send the full heavy image
                 // This makes the response instant (1 sec requirement)
-                const response = await fetch('http://localhost:5000/api/analyze-image', {
+                // This makes the response instant (1 sec requirement)
+                const response = await fetch(`${API_BASE_URL}/api/analyze-image`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ image: "placeholder_for_simulation" })
@@ -432,7 +434,7 @@ const Assessment = () => {
             };
 
             // Save to backend
-            const response = await fetch('http://localhost:5000/api/assessments', {
+            const response = await fetch(`${API_BASE_URL}/api/assessments`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
