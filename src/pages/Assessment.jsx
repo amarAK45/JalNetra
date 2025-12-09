@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import SystemSpecifications from './SystemSpecifications';
+import DistrictComparison from '../components/DistrictComparison';
 import { API_BASE_URL } from '../config';
 import './Assessment.css';
 
@@ -65,6 +66,8 @@ const Assessment = () => {
         automatedControls: false,
         distributionNetwork: false
     });
+
+    const [showComparison, setShowComparison] = useState(false);
 
     // Calculation State
     const [metrics, setMetrics] = useState({
@@ -897,6 +900,15 @@ const Assessment = () => {
                                     </div>
                                 )}
 
+                                <div className="form-group full-width">
+                                    <button
+                                        className="compare-btn"
+                                        onClick={() => setShowComparison(true)}
+                                    >
+                                        <BarChart size={18} /> Compare Districts in {selectedState}
+                                    </button>
+                                </div>
+
                                 <div className="form-group">
                                     <label>Annual Rainfall (mm) <span className="required">*</span></label>
                                     <input
@@ -1143,6 +1155,19 @@ const Assessment = () => {
                     </div>
                 </div>
             </div>
+
+            {
+                showComparison && (
+                    <DistrictComparison
+                        state={selectedState}
+                        districts={stateCityData[selectedState] || []}
+                        roofArea={metrics.roofArea || (parseFloat(siteArea) * 0.6)}
+                        runoffCoefficient={metrics.runoffCoefficient}
+                        cityCoordinates={cityCoordinates}
+                        onClose={() => setShowComparison(false)}
+                    />
+                )
+            }
         </div >
     );
 };
