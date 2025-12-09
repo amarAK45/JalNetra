@@ -4,7 +4,7 @@ import {
     PieChart, Pie, Cell
 } from 'recharts';
 import { FileText, Download, ArrowLeft, Droplets, Zap, DollarSign, Calendar } from 'lucide-react';
-import jsPDF from 'jspdf';
+import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 import Navbar from '../components/Navbar';
 import './Report.css';
@@ -24,11 +24,19 @@ const Report = () => {
         setIsGeneratingPDF(true);
         const input = document.getElementById('report-content');
 
+        // Scroll to top to ensure full capture
+        window.scrollTo(0, 0);
+
         try {
+            // Wait a moment for scroll and any animations
+            await new Promise(resolve => setTimeout(resolve, 500));
+
             const canvas = await html2canvas(input, {
                 scale: 2,
                 useCORS: true,
-                logging: false
+                logging: false,
+                scrollY: -window.scrollY, // Handle scrolling
+                windowHeight: input.scrollHeight + 100 // Ensure full height
             });
 
             const imgData = canvas.toDataURL('image/png');
@@ -231,27 +239,64 @@ const Report = () => {
                     <div className="specs-grid">
                         <div className="spec-item">
                             <label>Storage Type</label>
-                            <span>{step4.storageType}</span>
+                            <span>{step4.storageType || 'N/A'}</span>
                         </div>
                         <div className="spec-item">
                             <label>Capacity</label>
-                            <span>{step4.storageCapacity} Liters</span>
+                            <span>{step4.storageCapacity || '0'} Liters</span>
                         </div>
                         <div className="spec-item">
                             <label>Filtration</label>
-                            <span>{step4.filtrationSystem}</span>
+                            <span>{step4.filtrationSystem || 'N/A'}</span>
                         </div>
                         <div className="spec-item">
                             <label>Pump Type</label>
-                            <span>{step4.pumpType}</span>
+                            <span>{step4.pumpType || 'N/A'}</span>
                         </div>
                         <div className="spec-item">
                             <label>Pump Capacity</label>
-                            <span>{step4.pumpCapacity} LPH</span>
+                            <span>{step4.pumpCapacity || '0'} LPH</span>
                         </div>
                         <div className="spec-item">
                             <label>Pressure</label>
-                            <span>{step4.distributionPressure} PSI</span>
+                            <span>{step4.distributionPressure || '0'} PSI</span>
+                        </div>
+                        <div className="spec-item">
+                            <label>Time to Fill Tank</label>
+                            <span>
+                                {(() => {
+                                    if (!step4.storageCapacity || !step4.pumpCapacity) return 'N/A';
+                                    const val = parseFloat(step4.storageCapacity) / parseFloat(step4.pumpCapacity);
+                                    if (!isFinite(val) || isNaN(val)) return "N/A";
+                                    const h = Math.floor(val);
+                                    const m = Math.round((val - h) * 60);
+                                    return `${h} hr ${m} min`;
+                                })()}
+                            </span>
+                        </div>
+                        <div className="spec-item">
+                            <label>Time to Fill (Rain)</label>
+                            <span>
+                                {(() => {
+                                    if (!step4.storageCapacity || !metrics.effectiveArea || !step3.peakIntensity) return 'N/A';
+
+                                    let intensity = 50;
+                                    const pi = step3.peakIntensity;
+                                    if (pi.includes('>100')) intensity = 100;
+                                    else if (pi.includes('50-100')) intensity = 75;
+                                    else if (pi.includes('25-50')) intensity = 37.5;
+                                    else if (pi.includes('<25')) intensity = 12.5;
+
+                                    const areaSqM = metrics.effectiveArea * 0.092903;
+                                    const inflow = areaSqM * intensity;
+
+                                    if (inflow <= 0) return "N/A";
+                                    const val = parseFloat(step4.storageCapacity) / inflow;
+                                    const h = Math.floor(val);
+                                    const m = Math.round((val - h) * 60);
+                                    return `${h} hr ${m} min`;
+                                })()}
+                            </span>
                         </div>
                     </div>
 
@@ -290,6 +335,22 @@ const Report = () => {
                             <strong>{step2.roofMaterial} (Runoff Coeff: {metrics.runoffCoefficient})</strong>
                         </div>
                     </div>
+                    {step2.uploadedImage && (
+                        <div className="report-image-section" style={{ marginTop: '20px' }}>
+                            <h4>Analyzed Roof Image</h4>
+                            <img
+                                src={step2.uploadedImage}
+                                alt="Analyzed Roof"
+                                style={{
+                                    maxWidth: '100%',
+                                    maxHeight: '300px',
+                                    borderRadius: '8px',
+                                    border: '1px solid #ddd',
+                                    marginTop: '10px'
+                                }}
+                            />
+                        </div>
+                    )}
                 </section>
             </div>
         </div>

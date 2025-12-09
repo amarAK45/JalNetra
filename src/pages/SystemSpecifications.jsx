@@ -8,7 +8,8 @@ const SystemSpecifications = ({
     pumpType, setPumpType,
     pumpCapacity, setPumpCapacity,
     distributionPressure, setDistributionPressure,
-    additionalFeatures, setAdditionalFeatures
+    additionalFeatures, setAdditionalFeatures,
+    metrics, peakIntensity
 }) => {
     return (
         <div className="form-grid">
@@ -81,6 +82,22 @@ const SystemSpecifications = ({
                     onChange={(e) => setPumpCapacity(e.target.value)}
                 />
                 <span className="help-text">Liters per hour</span>
+                {pumpCapacity && storageCapacity && (
+                    <div className="pump-metrics" style={{ marginTop: '10px', fontSize: '0.9rem', color: '#4caf50' }}>
+                        <div>
+                            <strong>Time to Fill Tank:</strong> {
+                                (() => {
+                                    const val = parseFloat(storageCapacity) / parseFloat(pumpCapacity);
+                                    if (!isFinite(val) || isNaN(val)) return "0 hr 0 min";
+                                    const h = Math.floor(val);
+                                    const m = Math.round((val - h) * 60);
+                                    return `${h} hr ${m} min`;
+                                })()
+                            }
+                        </div>
+
+                    </div>
+                )}
             </div>
 
             <div className="form-group">

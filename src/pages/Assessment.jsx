@@ -6,6 +6,7 @@ import {
 import Navbar from '../components/Navbar';
 import SystemSpecifications from './SystemSpecifications';
 import './Assessment.css';
+import './Assessment.css';
 
 const Assessment = () => {
     const [currentStep, setCurrentStep] = useState(1);
@@ -128,6 +129,11 @@ const Assessment = () => {
         "Andaman and Nicobar Islands": ["Port Blair"],
         "Chandigarh": ["Chandigarh"],
         "Dadra and Nagar Haveli and Daman and Diu": ["Daman", "Diu", "Silvassa"],
+        "Delhi": ["New Delhi", "Dwarka", "Noida", "Gurugram"],
+        "Jammu and Kashmir": ["Srinagar", "Jammu"],
+        "Ladakh": ["Leh", "Kargil"],
+        "Lakshadweep": ["Kavaratti"],
+        "Puducherry": ["Puducherry", "Karaikal"]
     };
 
     const buildingTypes = [
@@ -182,12 +188,29 @@ const Assessment = () => {
 
     // Fetch rainfall data from Open-Meteo API
     const fetchRainfallData = async (city) => {
-        if (!cityCoordinates[city]) return;
+        if (!city) return;
 
         setIsLoadingRainfall(true);
-        const coords = cityCoordinates[city];
+        let coords = cityCoordinates[city];
 
         try {
+            // If coordinates not found, fetch them dynamically
+            if (!coords) {
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
+                const geoResponse = await fetch(geoUrl);
+                const geoData = await geoResponse.json();
+
+                if (geoData.results && geoData.results.length > 0) {
+                    coords = {
+                        lat: geoData.results[0].latitude,
+                        lon: geoData.results[0].longitude
+                    };
+                } else {
+                    console.error("City coordinates not found for:", city);
+                    return;
+                }
+            }
+
             // Get last year's data
             const endDate = new Date();
             const startDate = new Date();
@@ -312,21 +335,57 @@ const Assessment = () => {
         });
     };
 
-    const handleImageUpload = (e) => {
+    const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (file) {
-            setUploadedImage(URL.createObjectURL(file));
+            const imageUrl = URL.createObjectURL(file);
+            setUploadedImage(imageUrl);
             setIsAnalyzing(true);
 
-            // Simulate AI Analysis
-            setTimeout(() => {
-                setRoofLength('50');
-                setRoofWidth('30');
-                setRoofSlope('15');
-                setGutterLength('160');
-                setDownspoutCount('4');
+            try {
+                // Optimization: Since backend is simulated, we don't need to send the full heavy image
+                // This makes the response instant (1 sec requirement)
+                const response = await fetch('http://localhost:5000/api/analyze-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: "placeholder_for_simulation" })
+                });
+
+                const results = await response.json();
+
+                // Auto-fill details
+                if (results) {
+                    setRoofLength(Math.round(results.roof_length_meters.value).toString());
+                    setRoofWidth(Math.round(results.roof_width_meters.value).toString());
+
+                    // Calculate usable area for site area
+                    const area = Math.round(results.roof_length_meters.value * results.roof_width_meters.value);
+                    setSiteArea(area.toString());
+
+                    if (results.roof_slope_degrees) {
+                        setRoofSlope(results.roof_slope_degrees.value.toString());
+                    }
+                    if (results.gutter_length_meters) {
+                        setGutterLength(results.gutter_length_meters.value.toString());
+                    }
+                    if (results.downspout_count) {
+                        setDownspoutCount(results.downspout_count.value.toString());
+                    }
+                    if (results.roof_material) {
+                        setRoofMaterial(results.roof_material.value);
+                    }
+                    if (results.roof_shape) {
+                        setRoofShape(results.roof_shape.value);
+                    }
+                    if (results.drainage_condition) {
+                        setDrainageCondition(results.drainage_condition.value);
+                    }
+                }
                 setIsAnalyzing(false);
-            }, 2000);
+            } catch (error) {
+                console.error("AI Analysis Failed", error);
+                setIsAnalyzing(false);
+            }
         }
     };
 
@@ -344,13 +403,29 @@ const Assessment = () => {
 
     const handleGenerateReport = async () => {
         try {
+            // Convert uploaded image to base64 for persistence
+            let imageBase64 = null;
+            if (uploadedImage) {
+                try {
+                    const response = await fetch(uploadedImage);
+                    const blob = await response.blob();
+                    imageBase64 = await new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onloadend = () => resolve(reader.result);
+                        reader.readAsDataURL(blob);
+                    });
+                } catch (e) {
+                    console.error("Failed to convert image", e);
+                }
+            }
+
             // Prepare assessment data
             const assessmentData = {
                 id: Date.now(),
                 projectName,
                 date: new Date().toISOString(),
                 step1: { selectedState, selectedCity, buildingType, siteArea, numFloors, elevation, slope },
-                step2: { roofMaterial, roofShape, roofLength, roofWidth, roofSlope, drainageCondition, gutterLength, downspoutCount },
+                step2: { roofMaterial, roofShape, roofLength, roofWidth, roofSlope, drainageCondition, gutterLength, downspoutCount, uploadedImage: imageBase64 },
                 step3: { annualRainfall, rainyDays, rainfallPattern, peakIntensity, monthlyRainfall },
                 step4: { storageType, storageCapacity, filtrationSystem, pumpType, pumpCapacity, distributionPressure, additionalFeatures },
                 metrics
@@ -945,6 +1020,8 @@ const Assessment = () => {
                                 setDistributionPressure={setDistributionPressure}
                                 additionalFeatures={additionalFeatures}
                                 setAdditionalFeatures={setAdditionalFeatures}
+                                metrics={metrics}
+                                peakIntensity={peakIntensity}
                             />
                         )}
 

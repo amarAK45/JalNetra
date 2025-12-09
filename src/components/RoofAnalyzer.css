@@ -1,0 +1,245 @@
+.roof-analyzer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.roof-analyzer-modal {
+    background: #1a1a1a;
+    width: 95%;
+    height: 90%;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #333;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.analyzer-header {
+    padding: 15px 20px;
+    background: #252525;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.analyzer-header h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background: #333;
+    color: #fff;
+}
+
+.analyzer-content {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+}
+
+.analyzer-sidebar {
+    width: 280px;
+    background: #202020;
+    border-right: 1px solid #333;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+}
+
+.tool-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tool-section h3 {
+    color: #888;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.tool-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #2a2a2a;
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+}
+
+.tool-btn:hover {
+    background: #333;
+    border-color: #444;
+}
+
+.tool-btn.active {
+    background: rgba(46, 125, 50, 0.15);
+    border-color: #2E7D32;
+    color: #4CAF50;
+}
+
+.tool-info {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+.measurements-panel {
+    background: #151515;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: auto;
+}
+
+.measurement-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.measurement-row label {
+    color: #888;
+}
+
+.measurement-row span {
+    color: #fff;
+    font-family: monospace;
+}
+
+.analyzer-canvas-area {
+    flex: 1;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: crosshair;
+}
+
+.analyzer-canvas-area canvas {
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.analyzer-footer {
+    padding: 15px 20px;
+    background: #252525;
+    border-top: 1px solid #333;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-secondary {
+    background: #333;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #444;
+}
+
+.btn-primary {
+    background: #2E7D32;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background: #1b5e20;
+}
+
+.calibration-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #252525;
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #444;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 100;
+    width: 300px;
+}
+
+.calibration-modal h3 {
+    margin-top: 0;
+    color: #fff;
+}
+
+.calibration-modal input {
+    width: 100%;
+    padding: 10px;
+    margin: 15px 0;
+    background: #151515;
+    border: 1px solid #333;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.calibration-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.instruction-toast {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}

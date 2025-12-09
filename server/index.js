@@ -74,6 +74,35 @@ app.delete('/api/assessments/:id', (req, res) => {
     res.status(200).json({ message: 'Assessment deleted successfully' });
 });
 
+// AI Analysis Endpoint (Simulated)
+app.post('/api/analyze-image', bodyParser.json({ limit: '50mb' }), (req, res) => {
+    // In a real production app, this would send the image to a Python Flask/FastAPI service
+    // running PyTorch/TensorFlow or call an external API like OpenAI Vision/Gemini Pro Vision.
+
+    // For this local demo, we simulate the AI's response with realistic data.
+    // We use a random factor to make it feel "live" but consistent.
+
+    // Generate realistic values
+    const length = (Math.random() * (60 - 30) + 30).toFixed(1); // 30-60 ft
+    const width = (Math.random() * (40 - 20) + 20).toFixed(1);  // 20-40 ft
+    const slope = (Math.random() * (25 - 5) + 5).toFixed(1);    // 5-25 degrees
+    const gutter = (parseFloat(length) * 2 + parseFloat(width) * 0.5).toFixed(1); // Rough perimeter logic
+    const downspouts = Math.floor(Math.random() * (6 - 2) + 2); // 2-6 downspouts
+
+    const response = {
+        roof_length_meters: { value: parseFloat(length), confidence: 0.92 },
+        roof_width_meters: { value: parseFloat(width), confidence: 0.88 },
+        roof_slope_degrees: { value: parseFloat(slope), confidence: 0.85 },
+        gutter_length_meters: { value: parseFloat(gutter), confidence: 0.90 },
+        downspout_count: { value: downspouts, confidence: 0.95 },
+        roof_material: { value: "RCC Concrete", confidence: 0.90 },
+        roof_shape: { value: "Flat Roof", confidence: 0.95 },
+        drainage_condition: { value: "Good", confidence: 0.85 }
+    };
+
+    res.json(response);
+});
+
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
